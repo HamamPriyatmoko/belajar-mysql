@@ -1,6 +1,7 @@
 import express from 'express';
 import upload from './libs/multer.js';
 import { createImage, getAllImage } from './model/imageModel.js';
+import { storeImage } from './controllers/imageController.js';
 const app = express();
 const port = 3000;
 
@@ -15,15 +16,9 @@ app.post(
   ]),
   async (req, res) => {
     try {
-      const { image, photos } = req.files;
-
-      const imageOriginName = image ? image[0].originalname : null;
-      const photoOriginName = photos ? photos[0].originalname : null;
-      const imagePath = image ? image[0].filename : null;
-      const photoPath = photos ? photos[0].filename : null;
-      const result = await createImage(imageOriginName, photoOriginName, imagePath, photoPath);
-
-      res.json({ data: result });
+      const files = req.files;
+      const result = await storeImage(files);
+      res.json({ message: 'success', data: result });
     } catch (error) {
       console.log(error);
     }
